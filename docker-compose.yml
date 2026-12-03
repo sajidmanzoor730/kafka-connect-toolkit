@@ -2,7 +2,7 @@ services:
   kafka:
     image: confluentinc/cp-kafka:7.8.0
     hostname: kafka
-    ports: ["9092:9092"]
+    ports: ["127.0.0.1:9092:9092"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -25,7 +25,7 @@ services:
     hostname: schema-registry
     depends_on:
       kafka: { condition: service_healthy }
-    ports: ["8081:8081"]
+    ports: ["127.0.0.1:8081:8081"]
     environment:
       SCHEMA_REGISTRY_HOST_NAME: schema-registry
       SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
@@ -38,7 +38,7 @@ services:
       schema-registry: { condition: service_started }
       mysql: { condition: service_healthy }
       mock-api: { condition: service_started }
-    ports: ["8083:8083", "9999:9999"]
+    ports: ["127.0.0.1:8083:8083", "127.0.0.1:9999:9999"]
     environment:
       CONNECT_BOOTSTRAP_SERVERS: kafka:29092
       CONNECT_REST_ADVERTISED_HOST_NAME: connect
@@ -74,7 +74,7 @@ services:
       schema-registry: { condition: service_started }
       mysql: { condition: service_healthy }
       mock-api: { condition: service_started }
-    ports: ["8084:8083"]
+    ports: ["127.0.0.1:8084:8083"]
     environment:
       CONNECT_BOOTSTRAP_SERVERS: kafka:29092
       CONNECT_REST_ADVERTISED_HOST_NAME: connect-worker-2
@@ -104,7 +104,7 @@ services:
   mock-api:
     image: mockserver/mockserver:5.15.0
     hostname: mock-api
-    ports: ["1080:1080"]
+    ports: ["127.0.0.1:1080:1080"]
     environment:
       MOCKSERVER_INITIALIZATION_JSON_PATH: /config/init.json
       MOCKSERVER_LOG_LEVEL: WARN
@@ -118,7 +118,7 @@ services:
       MYSQL_USER: connect
       MYSQL_PASSWORD: connect_local_only
       MYSQL_ROOT_PASSWORD: root_local_only
-    ports: ["3306:3306"]
+    ports: ["127.0.0.1:3306:3306"]
     volumes:
       - ./config/mysql-init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
     healthcheck:
@@ -129,20 +129,20 @@ services:
   jmx-exporter:
     build: ./monitoring/jmx-exporter
     depends_on: [connect]
-    ports: ["5556:5556"]
+    ports: ["127.0.0.1:5556:5556"]
     volumes:
       - ./monitoring/jmx-config.yml:/etc/jmx-exporter/config.yml:ro
   prometheus:
     image: prom/prometheus:v2.55.1
     depends_on: [jmx-exporter]
-    ports: ["9090:9090"]
+    ports: ["127.0.0.1:9090:9090"]
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
   grafana:
     image: grafana/grafana:11.4.0
     depends_on: [prometheus]
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin_local_only

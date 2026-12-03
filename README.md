@@ -1,6 +1,6 @@
 # Kafka Connect Toolkit
 
-[![CI](https://github.com/sajuu730/kafka-connect-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/sajuu730/kafka-connect-toolkit/actions/workflows/ci.yml)
+[![CI](https://github.com/sajidmanzoor730/kafka-connect-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/sajidmanzoor730/kafka-connect-toolkit/actions/workflows/ci.yml)
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://openjdk.org/projects/jdk/17/)
 [![Kafka](https://img.shields.io/badge/Apache%20Kafka-3.8.1-black)](https://kafka.apache.org/)
 
@@ -8,7 +8,7 @@ A Java 17 multi-module project demonstrating custom Kafka Connect integrations: 
 
 > **Portfolio project:** an independently developed engineering demonstration using local infrastructure and synthetic data. It is not affiliated with, or connected to, an employer, customer environment or proprietary system.
 >
-> **Project status: Active development.** The latest completed CI run passed Maven verification and the end-to-end smoke-test job. Later documentation commits have triggered a fresh CI run; check the Actions page for its final result. This validates only the scenarios exercised by CI, not production readiness. The REST source checkpoint contract remains limited to stable, monotonically ascending IDs.
+> **Project status: Active development.** Imported code and history match the original personal repository. Verification on this account is tracked by the CI badge and Actions page; prior runs do not transfer. The REST source checkpoint contract remains limited to stable, monotonically ascending IDs.
 
 ## Highlights
 
@@ -73,6 +73,8 @@ Java 17 · Apache Kafka Connect 3.8.1 · Avro/Schema Registry · Maven · JUnit 
 Requirements: JDK 17+, Maven 3.9+, Docker Engine, and Docker Compose plugin.
 
 ```bash
+git clone https://github.com/sajidmanzoor730/kafka-connect-toolkit.git
+cd kafka-connect-toolkit
 mvn --batch-mode clean package
 docker compose up -d
 docker compose ps
@@ -97,7 +99,21 @@ The Compose stack uses plaintext listeners and demo credentials and is intended 
 
 The GitHub Actions workflow runs Maven verification and Docker-based end-to-end smoke tests covering the scenarios encoded in scripts/e2e-smoke.sh.
 
-[View GitHub Actions runs](https://github.com/sajuu730/kafka-connect-toolkit/actions) · [Demo and screenshot capture guide](docs/demo-capture.md)
+[View GitHub Actions runs](https://github.com/sajidmanzoor730/kafka-connect-toolkit/actions) · [Demo and screenshot capture guide](docs/demo-capture.md)
+
+## Troubleshooting and failure recovery
+
+| Symptom | First checks | Recovery |
+|---|---|---|
+| HTTP 429/503 from source | Retry-After, request metrics and task status | Respect bounded retry; investigate persistent failure |
+| JDBC connection failure | MySQL health, connector task logs | Restore database and restart failed task if required |
+| Duplicate delivery | Source offset, sink upsert keys | Reconcile records before replay |
+| Malformed records | DLQ topic and reporter configuration | Correct record schema before controlled replay |
+| Rebalance or lag | Worker status, offsets and JMX metrics | Verify task recovery and monitor lag |
+
+## Repository provenance and verification
+
+Imported from the owner's other personal GitHub account ([original repository](https://github.com/sajuu730/kafka-connect-toolkit)). The imported main commit and Git tree matched the original at import. Existing Java package names and commit authorship are retained intentionally. CI results on this account are separate from historical runs. See [verification checklist](docs/verification.md) and [security boundaries](SECURITY.md).
 
 ## Documentation
 
@@ -112,4 +128,4 @@ Do not deploy local Compose credentials or plaintext listeners to production. Us
 
 ## License
 
-MIT. See LICENSE.
+Personal portfolio project. The original README indicated MIT intent, but no license file was included in the imported tree. No additional license grant is asserted here pending explicit owner confirmation.
