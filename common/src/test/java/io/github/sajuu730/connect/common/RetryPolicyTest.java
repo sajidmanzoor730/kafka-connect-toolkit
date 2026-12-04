@@ -16,4 +16,17 @@ class RetryPolicyTest {
         assertThrows(IllegalArgumentException.class,
             () -> new RetryPolicy(0, Duration.ZERO, Duration.ZERO, 0));
     }
+    @Test void jitterNeverExceedsDelayCap() {
+        var policy = new RetryPolicy(5, Duration.ofMillis(100), Duration.ofMillis(500), 1.0);
+        for (int i = 0; i < 100; i++) {
+            var delay = policy.delayBeforeAttempt(4);
+            assertFalse(delay.isNegative());
+            assertTrue(delay.compareTo(Duration.ofMillis(500)) <= 0);
+        }
+    }
+    @Test void zeroDelayAndInvalidAttempt() {
+        var policy = new RetryPolicy(2, Duration.ZERO, Duration.ZERO, 0.5);
+        assertEquals(Duration.ZERO, policy.delayBeforeAttempt(1));
+        assertThrows(IllegalArgumentException.class, () -> policy.delayBeforeAttempt(0));
+    }
 }
