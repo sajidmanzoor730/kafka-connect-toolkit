@@ -12,7 +12,7 @@ public record RetryPolicy(int maxAttempts, Duration initialDelay, Duration maxDe
         Objects.requireNonNull(maxDelay, "maxDelay");
         if (initialDelay.isNegative() || maxDelay.isNegative() || maxDelay.compareTo(initialDelay) < 0)
             throw new IllegalArgumentException("delays must be non-negative and maxDelay >= initialDelay");
-        if (jitter < 0.0 || jitter > 1.0) throw new IllegalArgumentException("jitter must be between 0 and 1");
+        if (!Double.isFinite(jitter) || jitter < 0.0 || jitter > 1.0) throw new IllegalArgumentException("jitter must be between 0 and 1");
     }
 
     public Duration delayBeforeAttempt(int failedAttempt) {
