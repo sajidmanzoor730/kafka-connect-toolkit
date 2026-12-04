@@ -16,6 +16,17 @@ class RetryPolicyTest {
         assertThrows(IllegalArgumentException.class,
             () -> new RetryPolicy(0, Duration.ZERO, Duration.ZERO, 0));
     }
+    @Test void rejectsNonFiniteAndOutOfRangeJitter() {
+        for (double jitter : new double[] {Double.NaN, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, -0.01, 1.01}) {
+            assertThrows(IllegalArgumentException.class,
+                () -> new RetryPolicy(3, Duration.ofMillis(100), Duration.ofSeconds(1), jitter));
+        }
+        for (double jitter : new double[] {0.0, 1.0}) {
+            assertDoesNotThrow(
+                () -> new RetryPolicy(3, Duration.ofMillis(100), Duration.ofSeconds(1), jitter));
+        }
+    }
     @Test void jitterNeverExceedsDelayCap() {
         var policy = new RetryPolicy(5, Duration.ofMillis(100), Duration.ofMillis(500), 1.0);
         for (int i = 0; i < 100; i++) {
