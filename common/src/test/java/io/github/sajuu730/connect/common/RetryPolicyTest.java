@@ -27,6 +27,11 @@ class RetryPolicyTest {
                 () -> new RetryPolicy(3, Duration.ofMillis(100), Duration.ofSeconds(1), jitter));
         }
     }
+    @Test void tinyPositiveJitterDoesNotCollapseRandomBounds() {
+        var policy = new RetryPolicy(3, Duration.ofMillis(100), Duration.ofSeconds(1), Double.MIN_VALUE);
+        assertEquals(Duration.ofMillis(100), policy.delayBeforeAttempt(1));
+        assertEquals(Duration.ofMillis(200), policy.delayBeforeAttempt(2));
+    }
     @Test void jitterNeverExceedsDelayCap() {
         var policy = new RetryPolicy(5, Duration.ofMillis(100), Duration.ofMillis(500), 1.0);
         for (int i = 0; i < 100; i++) {
