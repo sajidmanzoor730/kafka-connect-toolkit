@@ -24,7 +24,7 @@ public record RetryPolicy(int maxAttempts, Duration initialDelay, Duration maxDe
         catch (ArithmeticException ex) { exponential = Long.MAX_VALUE; }
         long bounded = Math.min(exponential, cap);
         if (bounded == 0 || jitter == 0) return Duration.ofMillis(bounded);
-        double factor = ThreadLocalRandom.current().nextDouble(1.0 - jitter, 1.0 + jitter);
+        double factor = 1.0 + ThreadLocalRandom.current().nextDouble(-1.0, 1.0) * jitter;
         return Duration.ofMillis(Math.max(0, Math.min(cap, (long) (bounded * factor))));
     }
 }
