@@ -17,14 +17,20 @@ public record RetryPolicy(int maxAttempts, Duration initialDelay, Duration maxDe
 
     public Duration delayBeforeAttempt(int failedAttempt) {
         if (failedAttempt < 1) throw new IllegalArgumentException("failedAttempt must be >= 1");
-        long initial = initialDelay.toMillis();
-        long cap = maxDelay.toMillis();
+        long initial = saturatedMillis(initialDelay);
+        long cap = saturatedMillis(maxDelay);
         long exponential;
-        try { exponential = Math.multiplyExact(initial, 1L << Math.min(failedAttempt - 1, 30)); }
-        catch (ArithmeticException ex) { exponential = Long.MAX_VALUE; }
+        int shift = failedAttempt - 1;
+        if (initial == 0) exponential = 0;
+        else if (shift >= 63 || initial > (Long.MAX_VALUE >> shift)) exponential = Long.MAX_VALUE;
+        else exponential = initial << shift;
         long bounded = Math.min(exponential, cap);
         if (bounded == 0 || jitter == 0) return Duration.ofMillis(bounded);
         double factor = 1.0 + ThreadLocalRandom.current().nextDouble(-1.0, 1.0) * jitter;
         return Duration.ofMillis(Math.max(0, Math.min(cap, (long) (bounded * factor))));
+    }
+    private static long saturatedMillis(Duration duration) {
+        try { return duration.toMillis(); }
+        catch (ArithmeticException ex) { return Long.MAX_VALUE; }
     }
 }
