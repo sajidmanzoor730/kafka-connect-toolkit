@@ -45,4 +45,19 @@ class RetryPolicyTest {
         assertEquals(Duration.ZERO, policy.delayBeforeAttempt(1));
         assertThrows(IllegalArgumentException.class, () -> policy.delayBeforeAttempt(0));
     }
+    @Test void backoffContinuesBeyondThirtyDoublings() {
+        var policy = new RetryPolicy(100, Duration.ofMillis(1), Duration.ofMillis(Long.MAX_VALUE), 0);
+        assertEquals(Duration.ofMillis(1L << 31), policy.delayBeforeAttempt(32));
+        assertEquals(Duration.ofMillis(1L << 62), policy.delayBeforeAttempt(63));
+        assertEquals(Duration.ofMillis(Long.MAX_VALUE), policy.delayBeforeAttempt(64));
+        assertEquals(Duration.ofMillis(Long.MAX_VALUE), policy.delayBeforeAttempt(Integer.MAX_VALUE));
+    }
+
+    @Test void hugeDurationsSaturateAndZeroRemainsZero() {
+        var huge = Duration.ofSeconds(Long.MAX_VALUE);
+        assertEquals(Duration.ofMillis(Long.MAX_VALUE),
+            new RetryPolicy(2, huge, huge, 0).delayBeforeAttempt(1));
+        assertEquals(Duration.ZERO,
+            new RetryPolicy(100, Duration.ZERO, huge, 0).delayBeforeAttempt(Integer.MAX_VALUE));
+    }
 }
