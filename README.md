@@ -129,3 +129,7 @@ Do not deploy local Compose credentials or plaintext listeners to production. Us
 ## License
 
 Personal portfolio project. The original README indicated MIT intent, but no license file was included in the imported tree. No additional license grant is asserted here pending explicit owner confirmation.
+
+## Connector replay verification
+
+In the local environment, restart the source after a successful poll and inspect resumed records against its saved offset. Replay a sink record with the same key and verify the resulting database row rather than assuming exactly-once delivery.
