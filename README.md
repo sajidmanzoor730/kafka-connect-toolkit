@@ -135,4 +135,4 @@ Personal portfolio project. The original README indicated MIT intent, but no lic
 In the local environment, restart the source after a successful poll and inspect resumed records against its saved offset. Replay a sink record with the same key and verify the resulting database row rather than assuming exactly-once delivery.
 
 <!-- Maintenance verification guidance -->
-**Verification checklist:** Check connector and task states separately; record failed task traces before restarting and verify recovery using task status and lag.
+**How to verify:** For a repeatable local replay, record the starting offset and a fixed set of source record IDs. After restart, compare the observed keys and total rows against that set. Final row count alone can hide a replay when a sink overwrites a row with the same key.
